@@ -24,6 +24,12 @@ jobs:
         working-directory: cloudflare
         run: npm ci
 
+      - name: 初始化本地数据库（schema + seed，与本地开发流程一致）
+        working-directory: cloudflare
+        run: |
+          npx wrangler d1 execute kege-portal-db --local --file=./schema.sql
+          npx wrangler d1 execute kege-portal-db --local --file=./seed.sql
+
       - name: 启动本地 dev（CI 一次性凭证，模拟 D1/KV）
         working-directory: cloudflare
         run: |
