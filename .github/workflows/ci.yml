@@ -1,0 +1,75 @@
+# kege-portal CI 门禁：push/PR → 契约+安全+同步 94 项回归 → (main) 部署 Cloudflare Pages
+# 测试服务用 CI 专属一次性凭证（--binding 注入，与本地 .dev.vars、生产 secret 完全隔离）
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+
+      - name: 安装依赖
+        working-directory: cloudflare
+        run: npm ci
+
+      - name: 启动本地 dev（CI 一次性凭证，模拟 D1/KV）
+        working-directory: cloudflare
+        run: |
+          npx wrangler pages dev public --port 8799 \
+            --binding ADMIN_PASSWORD=ci-admin-pass \
+            --binding JWT_SECRET=ci-jwt-secret-0123456789abcdef0123456789abcdef \
+            --binding DELETE_PASSCODE=ci-passcode-0123456789 \
+            > "$RUNNER_TEMP/dev.log" 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf http://127.0.0.1:8799/api/v1/healthz && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:8799/api/v1/healthz
+
+      - name: 全量回归（78 契约安全 + 16 多设备同步）
+        working-directory: cloudflare
+        env:
+          TEST_PWD: ci-admin-pass
+          TEST_PASSCODE: ci-passcode-0123456789
+        run: npm test
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+
+      - name: 安装依赖
+        working-directory: cloudflare
+        run: npm ci
+
+      - name: 部署 Cloudflare Pages（未配置凭证时自动跳过）
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "未配置 CLOUDFLARE_API_TOKEN secret，跳过部署（仅运行测试门禁）"
+            exit 0
+          fi
+          npx wrangler pages deploy public --project-name kege-portal
