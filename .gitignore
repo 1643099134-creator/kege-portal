@@ -1,0 +1,18 @@
+# 依赖与本地状态
+node_modules/
+.wrangler/
+.dev.vars
+.trae/
+
+# 秘密与环境（禁止入库）
+.env
+*.env.local
+.secrets/
+
+# 日志与临时文件
+*.log
+*.log.*
+logs/
+
+# 大二进制数据（备份不入 git，git 只管代码；数据备份目录由运维另行保管）
+数据备份/

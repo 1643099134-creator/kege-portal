@@ -1,0 +1,97 @@
+[
+ [
+  "健康检查 /healthz",
+  "PASS",
+  "status=200"
+ ],
+ [
+  "看板数据 bundle（6 组 66 系统）",
+  "PASS",
+  "groups=6"
+ ],
+ [
+  "错误密码登录被拒",
+  "PASS",
+  "status=401"
+ ],
+ [
+  "管理员登录",
+  "PASS",
+  ""
+ ],
+ [
+  "管理接口无令牌被拒",
+  "PASS",
+  "status=401"
+ ],
+ [
+  "资料清单可公开读取",
+  "PASS",
+  "资料=23 看板=1"
+ ],
+ [
+  "上传幂等（同名同大小返回同一条）",
+  "PASS",
+  "id1=5b02928e id2=5b02928e"
+ ],
+ [
+  "preview=1 返回 inline + 正确类型",
+  "PASS",
+  "inline; filename*=UTF-8''%E5%B9%82%E7%AD"
+ ],
+ [
+  "默认返回 attachment（下载语义）",
+  "PASS",
+  ""
+ ],
+ [
+  "无副本 Office 文件 preview_copy 报 404 可读提示",
+  "PASS",
+  "status=404"
+ ],
+ [
+  "资料删除需管理员令牌",
+  "PASS",
+  "status=401"
+ ],
+ [
+  "管理员可删除资料",
+  "PASS",
+  ""
+ ],
+ [
+  "删除不存在资料返回 404",
+  "PASS",
+  "status=404"
+ ],
+ [
+  "创建看板（需令牌）",
+  "PASS",
+  "status=200 id=845d2b72"
+ ],
+ [
+  "看板出现在清单",
+  "PASS",
+  ""
+ ],
+ [
+  "删除看板",
+  "PASS",
+  ""
+ ],
+ [
+  "MCP 无令牌被拒",
+  "PASS",
+  "status=401"
+ ],
+ [
+  "MCP 令牌握手+工具列表（官方客户端）",
+  "PASS",
+  "list_materials,list_boards,list_tasks,get_kpis,set_task_stat"
+ ],
+ [
+  "超过 20MB 的上传被拒绝（不刷库）",
+  "PASS",
+  "status=413"
+ ]
+]

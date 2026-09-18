@@ -1,0 +1,222 @@
+[
+ {
+  "name": "网关健康检查 /healthz = 200",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "门户页 /portal.html = 200",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "根路径 / 302 跳转门户",
+  "result": "PASS",
+  "detail": "status=302"
+ },
+ {
+  "name": "管理后台 /admin/ = 200",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "Swagger /docs = 200",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "静态资源 portal-compat.js 可达",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "就绪探针 /readyz（DB 连通）",
+  "result": "PASS",
+  "detail": "checks={'db': True}"
+ },
+ {
+  "name": "看板 bundle（6 组/66 系统/22 任务/4 KPI）",
+  "result": "PASS",
+  "detail": "groups=6 total=66 tasks=22 kpis=4"
+ },
+ {
+  "name": "公开接口 /dashboard/systems",
+  "result": "PASS",
+  "detail": "groups=6"
+ },
+ {
+  "name": "公开接口 /dashboard/kpis（4 项）",
+  "result": "PASS",
+  "detail": "count=4"
+ },
+ {
+  "name": "国内/海外任务分轨过滤",
+  "result": "PASS",
+  "detail": "domestic=12"
+ },
+ {
+  "name": "错误密码登录被拒 401",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "name": "管理员登录获取 JWT",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "管理接口无令牌被拒 401",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "name": "伪造令牌被拒 401",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "name": "管理员令牌可读 KPI 历史",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "资料库公开读取",
+  "result": "PASS",
+  "detail": "资料=23 看板=1"
+ },
+ {
+  "name": "备份资料可下载（attachment）",
+  "result": "PASS",
+  "detail": "status=200 size=4731762"
+ },
+ {
+  "name": "Office 预览副本 inline + PDF MIME",
+  "result": "PASS",
+  "detail": "ct=application/pdf"
+ },
+ {
+  "name": "上传幂等（同名同大小返回同一条）",
+  "result": "PASS",
+  "detail": "id1=3eb3d0c9 id2=3eb3d0c9"
+ },
+ {
+  "name": "上传文件 preview=1 返回 inline",
+  "result": "PASS",
+  "detail": "disp=inline; filename*=UTF-8''%E9%9A%94%E7%A6"
+ },
+ {
+  "name": "默认下载语义 attachment",
+  "result": "PASS",
+  "detail": "disp=attachment; filename*=UTF-8''%E9%9A%94%E"
+ },
+ {
+  "name": "无 Office 副本时 preview_copy 报 404 可读提示",
+  "result": "PASS",
+  "detail": "status=404"
+ },
+ {
+  "name": "资料删除需管理员令牌",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "name": "Office→PDF 预览副本生成（LibreOffice）",
+  "result": "PASS",
+  "detail": "converted=True"
+ },
+ {
+  "name": "创建看板应需管理员令牌",
+  "result": "FAIL",
+  "detail": "status=200（200=接口未加鉴权依赖，存在越权风险）"
+ },
+ {
+  "name": "新看板出现在清单",
+  "result": "PASS",
+  "detail": "boards=2"
+ },
+ {
+  "name": "更新看板应需管理员令牌",
+  "result": "FAIL",
+  "detail": "status=200（200=接口未加鉴权依赖）"
+ },
+ {
+  "name": "删除看板",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "管理员可删除资料",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "删除不存在资料返回 404",
+  "result": "PASS",
+  "detail": "status=404"
+ },
+ {
+  "name": "管理端任务列表（需令牌）",
+  "result": "PASS",
+  "detail": "tasks=22"
+ },
+ {
+  "name": "任务更新乐观锁（错误 version → 409）",
+  "result": "PASS",
+  "detail": "status=409"
+ },
+ {
+  "name": "任务更新（正确 version）",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "无令牌更新任务被拒 401",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "name": "问卷公开提交",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "name": "问卷列表（需令牌）含新提交",
+  "result": "PASS",
+  "detail": "items=1"
+ },
+ {
+  "name": "问卷列表无令牌被拒 401",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "name": "审计日志（需令牌）已记录写操作",
+  "result": "PASS",
+  "detail": "logs=1"
+ },
+ {
+  "name": "超过 20MB 上传被拒（网关层）",
+  "result": "PASS",
+  "detail": "status=413"
+ },
+ {
+  "name": "超过 20MB 上传被拒（API 层 413）",
+  "result": "PASS",
+  "detail": "status=413"
+ },
+ {
+  "name": "MCP 无令牌被拒 401",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "name": "MCP 带令牌 initialize 握手成功",
+  "result": "PASS",
+  "detail": "event: message\r data: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{\"experimental\":{}"
+ },
+ {
+  "name": "MCP tools/list 返回看板工具",
+  "result": "PASS",
+  "detail": "event: message\r data: {\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"tools\":[{\"name\":\"list_materials\",\"description\":\"列出服务器资料库的全部文件（名称/分类/大小/下载地址）\",\"inputSchema\":{\"propertie"
+ }
+]

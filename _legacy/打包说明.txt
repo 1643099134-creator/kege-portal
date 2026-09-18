@@ -1,0 +1,41 @@
+═══════════════════════════════════════════════
+  凯格资料看板 · 完整程序包
+  打包时间：2026-09-06
+═══════════════════════════════════════════════
+
+【这个包是什么】
+  凯格资料看板的完整程序 + 全部数据备份，可用于：
+  ① 换电脑/新服务器部署
+  ② 长期归档
+  ③ 给开发人员完整交接
+
+【目录说明】
+  services/api/          后端程序（FastAPI + LibreOffice 预览转换）
+  deploy/nginx/          网页前端 + nginx 配置（portal.html 为看板主页面）
+  docker-compose.yml     一键部署编排（nginx + api + postgres + redis）
+  Dockerfile             后端镜像构建文件（含 LibreOffice）
+  docs/                  全部文档：部署指南、团队使用说明、问题汇总、验证报告
+  scripts/               运维脚本：每日备份、部署到云服务器、测试
+  数据备份/              最新数据快照（数据库 SQL + 资料文件 zip）
+  .env                   实际运行配置（含密码，勿外传）
+  .env.example           配置模板（新环境参考）
+  portal.html            看板主页面（原设计未改动）
+  项目资料总看板...html  原始设计稿（desktop 备份）
+
+【新电脑/服务器部署步骤】
+  1. 安装 Docker Desktop（勾选开机自启）
+  2. 把本文件夹整体复制到目标机器（如 C:\kege-portal）
+  3. 在该目录打开终端执行：docker compose up -d --build
+  4. 恢复数据：
+     - 数据库：docker exec -i kege-postgres psql -U kege -d kege_portal < 数据备份\db_xxx.sql
+     - 资料文件：解压 数据备份\materials_xxx.zip 到 services\api\data\materials\
+  5. 浏览器访问 http://localhost 验证
+
+【每日自动备份】
+  目标机器上需重新注册计划任务（任务名 kege-portal-daily-backup，每天 02:00）：
+  运行 scripts\backup_prod.py 即可，详见脚本头部说明。
+
+【注意事项】
+  ⚠ .env 内含管理密码与令牌，请勿外传此文件夹给不可信的人
+  ⚠ 公网临时隧道地址每次重启会变，正式使用建议部署到云服务器
+  详细文档见 docs\DEPLOY.md（部署）、docs\团队使用说明.md（日常使用）

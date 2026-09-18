@@ -1,0 +1,158 @@
+"""初始数据：6 大行业组、66 个系统、22 个任务、4 个 KPI"""
+from typing import Dict, List, Tuple
+
+
+SYSTEM_GROUPS: List[Dict] = [
+    {
+        "num": "01",
+        "title": "企业AI诊断与办公",
+        "subtitle": "Enterprise AI Diagnosis & Office",
+        "sort_order": 10,
+        "items": [
+            ("企业AI投入ROI测算器",                  "fas fa-chart-line",   "http://117.72.99.106:9002"),
+            ("企业高价值AI场景识别与优先级排序",     "fas fa-sitemap",      "http://117.72.99.106:9003"),
+            ("企业AI成熟度多维度评估模型",           "fas fa-clipboard-check", "http://117.72.99.106:9001"),
+            ("AI办公助手",                           "fas fa-robot",        "http://117.72.99.106:9011"),
+            ("AI采购助手",                           "fas fa-shopping-cart", "http://117.72.99.106:9005"),
+            ("多模态智能排班与考勤核算助手",         "fas fa-calendar-alt", "http://117.72.99.106:9007"),
+            ("法务AI助手",                           "fas fa-balance-scale", "http://117.72.99.106:9008"),
+            ("智能合同审查与风险预警系统",           "fas fa-file-contract", "http://117.72.99.106:3009"),
+            ("法务审核智能交互前端",                 "fas fa-desktop",      "http://117.72.99.106:9013"),
+            ("法务审核智能引擎与流程后端",           "fas fa-cogs",         "http://117.72.99.106:9017/"),
+            ("消防行业知识库智能系统",               "fas fa-fire-extinguisher", "http://47.100.21.6:9036/"),
+            ("消防设备智能选型商城",                 "fas fa-store",        "http://47.100.21.6:9034/"),
+            ("AI税务自动申报智能系统",               "fas fa-calculator",   "http://47.100.21.6:9042/"),
+            ("AI商业定价决策系统",                   "fas fa-tags",         "http://47.100.21.6:9060/"),
+            ("数据中心服务器智能监控与运维",         "fas fa-server",       "http://47.100.21.6:3000/"),
+        ],
+    },
+    {
+        "num": "02",
+        "title": "招投标·标书文书",
+        "subtitle": "Bidding & Document Intelligence",
+        "sort_order": 20,
+        "items": [
+            ("招标文件智能检测系统",                 "fas fa-search",       "http://117.72.99.106:9029/"),
+            ("国审标智能识别预警系统",               "fas fa-exclamation-triangle", "http://117.72.99.106:9030/"),
+            ("招标投标智慧问答引擎",                 "fas fa-comments",     "http://117.72.99.106:9031/"),
+            ("计价+AIGC+标书+文书生成系统",          "fas fa-magic",        "http://117.72.99.106:9033"),
+            ("AI造价生成引擎",                       "fas fa-coins",        "http://47.100.21.6:9035"),
+            ("某金属招投标演示",                     "fas fa-presentation", "http://117.72.99.106:9035/"),
+        ],
+    },
+    {
+        "num": "03",
+        "title": "智慧政务·数字治理",
+        "subtitle": "Smart Government & Digital Governance",
+        "sort_order": 30,
+        "items": [
+            ("党建智慧管理系统",                     "fas fa-flag",         "http://117.72.99.106:3004"),
+            ("政务办事数字人导办系统",               "fas fa-user-tie",     "https://demo.aicuican.com/demo/governmentservicehall/"),
+            ("多模态数字人交互系统",                 "fas fa-users",        "https://demo.aicuican.com/demo/marketingassistant/"),
+            ("企业级AI项目指挥调度中心",             "fas fa-command",      "http://117.72.99.106:9012"),
+            ("城市级Token资产智能运营系统",          "fas fa-coins",        "http://117.72.99.106:9016/"),
+            ("外贸数据全景大屏",                     "fas fa-tv",           "http://117.72.99.106:9010"),
+            ("外贸产业链AI智能服务系统",             "fas fa-link",         "http://47.100.21.6:9037/"),
+            ("关员AI能力分层赋能与培训系统",         "fas fa-graduation-cap", "http://47.100.21.6:9049/"),
+            ("AI智能审单与商品归类引擎",             "fas fa-check-double", "http://47.100.21.6:9050/"),
+            ("跨境电商AI监管平台",                   "fas fa-shipping-fast", "http://47.100.21.6:9051/"),
+            ("智能查验与检验检疫AI",                 "fas fa-search-plus",  "http://47.100.21.6:9052/"),
+            ("关务大脑·海关业务垂直大模型",          "fas fa-brain",        "http://47.100.21.6:9053/"),
+            ("AI风控中枢",                           "fas fa-shield-alt",   "http://47.100.21.6:9054/"),
+            ("跨模式物流数据融合平台",               "fas fa-random",       "http://47.100.21.6:9055/"),
+        ],
+    },
+    {
+        "num": "04",
+        "title": "矿业·冶金·能源",
+        "subtitle": "Mining, Metallurgy & Energy",
+        "sort_order": 40,
+        "items": [
+            ("矿用车AI故障诊断系统",                 "fas fa-truck-monster", "http://117.72.99.106:9020/"),
+            ("多目标约束智能排产与调度系统",         "fas fa-project-diagram", "http://117.72.99.106:9032/"),
+            ("大宗辅材与动态排产智能系统集群",       "fas fa-cubes",        "http://117.72.99.106:9025/"),
+            ("研发项目组合智能决策与风险评估",       "fas fa-flask",        "http://117.72.99.106:9026/"),
+            ("AI能源套利优化系统",                   "fas fa-bolt",         "http://47.100.21.6:9043/"),
+            ("AI能源智能调度系统",                   "fas fa-tachometer-alt", "http://47.100.21.6:9048/"),
+            ("智慧电力·AI交易策略优化平台",          "fas fa-plug",         "http://47.100.21.6:9067/"),
+            ("智慧风场·AI智能运维平台",              "fas fa-wind",         "http://47.100.21.6:9068/"),
+            ("能源服务经营飞轮",                     "fas fa-sync-alt",     "http://117.72.99.106:9036/"),
+        ],
+    },
+    {
+        "num": "05",
+        "title": "交通·基建·物流",
+        "subtitle": "Transport, Infrastructure & Logistics",
+        "sort_order": 50,
+        "items": [
+            ("集装箱委托单据智能识别系统",           "fas fa-ship",         "http://117.72.99.106:9006"),
+            ("盾构掘进AI决策系统",                   "fas fa-hard-hat",     "http://117.72.99.106:9018/"),
+            ("隧道超前地质预测系统",                 "fas fa-mountain",     "http://117.72.99.106:9019/"),
+            ("AI班列货源集拼配载优化系统",           "fas fa-train",        "http://47.100.21.6:9046/"),
+            ("全球供应链动态风险预警与智能决策系统", "fas fa-globe",        "http://47.100.21.6:9057/"),
+            ("AI智能闸口与集卡路径优化系统",         "fas fa-traffic-light", "http://47.100.21.6:9059/"),
+            ("支流通航补贴智能核算系统",             "fas fa-water",        "http://47.100.21.6:9066/"),
+        ],
+    },
+    {
+        "num": "06",
+        "title": "智能制造·质控",
+        "subtitle": "Intelligent Manufacturing & Quality Control",
+        "sort_order": 60,
+        "items": [
+            ("隐身涂装配比智能系统",                 "fas fa-paint-brush",  "http://117.72.99.106:9027/"),
+            ("电池热失控预警系统",                   "fas fa-thermometer-full", "http://117.72.99.106:9023/"),
+            ("电芯AI智能配组系统",                   "fas fa-battery-full", "http://117.72.99.106:9024/"),
+            ("胶囊充填AI智控系统",                   "fas fa-capsules",     "http://117.72.99.106:9021/"),
+            ("基酒勾调AI优化系统",                   "fas fa-wine-bottle",  "http://117.72.99.106:9022/"),
+            ("花生酥炒制智控中心",                   "fas fa-cookie",       "http://117.72.99.106:9028/"),
+            ("智煤大脑·煤质健康度评估与智能分选",    "fas fa-brain",        "http://47.100.21.6:9038/"),
+            ("AI精准投喂与营养优化引擎",             "fas fa-utensils",     "http://47.100.21.6:9039/"),
+            ("AI病毒早期预警与智能诊断系统",         "fas fa-virus",        "http://47.100.21.6:9040/"),
+            ("球形燃料生产工艺·AI副驾驶",            "fas fa-atom",         "http://47.100.21.6:9041/"),
+            ("AI视觉检测系统·实时瑕疵识别",          "fas fa-eye",          "http://47.100.21.6:9047/"),
+            ("AI反向研发与超前设计平台",             "fas fa-drafting-compass", "http://47.100.21.6:9056/"),
+            ("AI预测性质量与工艺寻优系统",           "fas fa-chart-bar",    "http://47.100.21.6:9058/"),
+            ("常减压装置AI智控系统",                 "fas fa-industry",     "http://47.100.21.6:9061/"),
+            ("硅切片工艺参数智能优化系统",           "fas fa-microchip",    "http://47.100.21.6:9062/"),
+        ],
+    },
+]
+
+
+# 22 条双轨任务（与前端看板原数据一致）
+TASKS: List[Tuple[str, str, str, str, str]] = [
+    # (title, owner, track, status, deadline)
+    ("摸底与方案：盘区内算力资源、政企需求",      "广西平台事业部",       "domestic", "pending", "2028-Q1"),
+    ("立项与授权：报自治区主管部门",                "广西平台事业部",       "domestic", "pending", "2028-Q1"),
+    ("最小可用平台上线：入口+计量+网关",           "共享研发中心",         "domestic", "pending", "2028-Q2"),
+    ("用量与结算闭环：跑通审计报表",                "广西平台事业部+财务",  "domestic", "pending", "2027-Q3"),
+    ("放大与复制：首个区外复制协议",                "广西平台事业部",       "domestic", "pending", "2028-Q1"),
+    ("越南共建预沟通：与科通部对接",                "东盟平台事业部",       "overseas", "pending", "2028-Q2"),
+    ("签署框架协议（中越双语版）",                  "东盟数字外交总监",     "overseas", "pending", "2028-Q2"),
+    ("现有平台扩展Token功能",                      "共享研发中心",         "domestic", "pending", "2027-Q3"),
+    ("首批3-5部委接入越南平台",                    "东盟平台事业部",       "overseas", "pending", "2027-Q4"),
+    ("越南商业化闭环",                              "东盟平台事业部",       "overseas", "pending", "2028-Q1"),
+    ("柬埔寨/老挝平台并行启动",                     "东盟平台事业部",       "overseas", "pending", "2028-Q2"),
+    ("广西平台事业部组建（40-60人）",               "HR+总裁办",            "domestic", "pending", "2028-Q1"),
+    ("东盟平台事业部组建（60-90人）",               "HR+东信国际",          "overseas", "pending", "2028-Q2"),
+    ("共享研发中心搭建（80-120人）",                "HR+技术委员会",        "domestic", "pending", "2028-Q2"),
+    ("关键岗位招聘：首席架构师",                    "HR",                   "domestic", "pending", "2028-Q1"),
+    ("关键岗位招聘：东盟数字外交总监",              "HR",                   "overseas", "pending", "2028-Q1"),
+    ("9国办事处设立（每国5-10人）",                 "东盟平台事业部",       "overseas", "pending", "2028-Q1"),
+    ("等保、密评、信创适配",                        "数据主权合规总监",     "domestic", "pending", "2028-Q2"),
+    ("模型与算法备案",                              "数据主权合规总监",     "domestic", "pending", "2028-Q2"),
+    ("中国数据出境安全评估",                        "数据主权合规总监",     "domestic", "pending", "2028-Q2"),
+    ("东盟各国数据保护法适配",                      "数据主权合规总监",     "overseas", "pending", "2027-Q3"),
+    ("跨境多币种结算合规框架",                      "财务+合规总监",        "overseas", "pending", "2027-Q3"),
+]
+
+
+# 4 个 KPI（与前端动画初值一致）
+KPIS: List[Tuple[str, str, int, str]] = [
+    # (code, label, value, unit)
+    ("compute", "算力调用", 2_847_392, "次"),
+    ("model",   "模型推理", 156_203_891, "次"),
+    ("app",     "应用接入", 89_456, "个"),
+    ("revenue", "平台收入", 1_247_580, "元"),
+]

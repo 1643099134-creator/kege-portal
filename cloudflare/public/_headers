@@ -1,0 +1,7 @@
+# 全站静态资源安全头（对 Functions 响应不生效——资料下载的 CSP sandbox 在 downloadImpl 内单独设置）
+# 外部资源白名单：font-awesome(cdnjs) + Google Fonts；officeapps 为 Office 文件预览 iframe 兜底
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' blob: https://view.officeapps.live.com; object-src 'none'; base-uri 'none'; form-action 'self'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

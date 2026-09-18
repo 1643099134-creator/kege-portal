@@ -1,0 +1,14 @@
+name = "kege-portal"
+pages_build_output_dir = "public"
+compatibility_date = "2025-07-18"
+
+# D1 数据库（部署前用 wrangler d1 create kege-portal-db 获取并替换 database_id）
+[[d1_databases]]
+binding = "DB"
+database_name = "kege-portal-db"
+database_id = "ecb8618a-bdb7-4449-90b8-efa2fc1b0a9a"
+
+# KV 命名空间（资料文件存储，替代 R2；部署前用 wrangler kv:namespace create MATERIALS 获取 id）
+[[kv_namespaces]]
+binding = "MATERIALS"
+id = "e0ef394e9dfa4f00a1fb7d14cfd86284"

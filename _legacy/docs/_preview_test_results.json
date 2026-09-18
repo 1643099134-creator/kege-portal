@@ -1,0 +1,288 @@
+[
+ {
+  "name": "3.4《（治理与监管类）AI智能系统产品手册》26.8.27(1).pptx",
+  "ext": "pptx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "PIM_平台介绍演示文件.html",
+  "ext": "html",
+  "kind": "html",
+  "download": "OK",
+  "orig_preview_ct": "text/html; charset=utf-8",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "text/html; charset=utf-8",
+  "verdict": "可预览(文本/HTML)"
+ },
+ {
+  "name": "人工智能陪练系统.html",
+  "ext": "html",
+  "kind": "html",
+  "download": "OK",
+  "orig_preview_ct": "text/html; charset=utf-8",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "text/html; charset=utf-8",
+  "verdict": "可预览(文本/HTML)"
+ },
+ {
+  "name": "海关AI中台-单文件(2).html",
+  "ext": "html",
+  "kind": "html",
+  "download": "OK",
+  "orig_preview_ct": "text/html; charset=utf-8",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "text/html; charset=utf-8",
+  "verdict": "可预览(文本/HTML)"
+ },
+ {
+  "name": "AI展项导航-9.5-兴成.html",
+  "ext": "html",
+  "kind": "html",
+  "download": "OK",
+  "orig_preview_ct": "text/html; charset=utf-8",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "text/html; charset=utf-8",
+  "verdict": "可预览(文本/HTML)"
+ },
+ {
+  "name": "8.28---《AI培训认证课程体系》.pdf",
+  "ext": "pdf",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/pdf",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "FDE时代来了-普通人从Skill到FDE的五级进阶路线图（附实操清单）.docx",
+  "ext": "docx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "政务智能体到底怎么建-拆解3个千万级项目的真实方案.docx",
+  "ext": "docx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "100个企业AI智能体应用场景盘点.docx",
+  "ext": "docx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "95万亿资产的国央企，为什么经营分析还在靠Excel？.docx",
+  "ext": "docx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "数据开放月_详细资料.docx",
+  "ext": "docx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "广东上线Token贷.docx",
+  "ext": "docx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "FDE-如何从入门到精通-开源电子书.docx",
+  "ext": "docx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "测试-音频.mp3",
+  "ext": "mp3",
+  "kind": "audio",
+  "download": "OK",
+  "orig_preview_ct": "audio/mpeg",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "audio/mpeg",
+  "verdict": "可播放(音频)"
+ },
+ {
+  "name": "测试-PPT演示.pptx",
+  "ext": "pptx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "测试-Excel表格.xlsx",
+  "ext": "xlsx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "测试-Word文档.docx",
+  "ext": "docx",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/octet-stream",
+  "copy_preview": [
+   200,
+   "application/pdf"
+  ],
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ },
+ {
+  "name": "测试-表格数据.csv",
+  "ext": "csv",
+  "kind": "text",
+  "download": "OK",
+  "orig_preview_ct": "text/csv; charset=utf-8",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "text/csv; charset=utf-8",
+  "verdict": "可预览(文本/HTML)"
+ },
+ {
+  "name": "测试-Markdown.md",
+  "ext": "md",
+  "kind": "text",
+  "download": "OK",
+  "orig_preview_ct": "text/plain; charset=utf-8",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "text/plain; charset=utf-8",
+  "verdict": "可预览(文本/HTML)"
+ },
+ {
+  "name": "测试-文本文档.txt",
+  "ext": "txt",
+  "kind": "text",
+  "download": "OK",
+  "orig_preview_ct": "text/plain; charset=utf-8",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "text/plain; charset=utf-8",
+  "verdict": "可预览(文本/HTML)"
+ },
+ {
+  "name": "测试-图片.png",
+  "ext": "png",
+  "kind": "image",
+  "download": "OK",
+  "orig_preview_ct": "image/png",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "image/png",
+  "verdict": "可预览(图片)"
+ },
+ {
+  "name": "测试-网页文档.html",
+  "ext": "html",
+  "kind": "html",
+  "download": "OK",
+  "orig_preview_ct": "text/html; charset=utf-8",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "text/html; charset=utf-8",
+  "verdict": "可预览(文本/HTML)"
+ },
+ {
+  "name": "测试-PDF文档.pdf",
+  "ext": "pdf",
+  "kind": "pdf",
+  "download": "OK",
+  "orig_preview_ct": "application/pdf",
+  "copy_preview": null,
+  "inline": true,
+  "final_ct": "application/pdf",
+  "verdict": "可预览(PDF)"
+ }
+]

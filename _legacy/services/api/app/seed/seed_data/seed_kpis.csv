@@ -1,0 +1,5 @@
+﻿code,label,value,unit,note
+app,应用接入,89456,个,initial seed
+compute,算力调用,2847392,次,initial seed
+model,模型推理,156203891,次,initial seed
+revenue,平台收入,1247580,元,initial seed

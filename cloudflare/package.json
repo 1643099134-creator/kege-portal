@@ -1,0 +1,27 @@
+{
+  "name": "kege-portal-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20 <22"
+  },
+  "scripts": {
+    "dev": "wrangler pages dev public --port 8799",
+    "schema:local": "wrangler d1 execute kege-portal-db --local --file=./schema.sql",
+    "schema:remote": "wrangler d1 execute kege-portal-db --remote --file=./schema.sql",
+    "seed:gen": "node scripts/gen-seed.mjs",
+    "seed:local": "wrangler d1 execute kege-portal-db --local --file=./seed.sql",
+    "seed:remote": "wrangler d1 execute kege-portal-db --remote --file=./seed.sql",
+    "test": "node scripts/api_test.mjs && node scripts/sync_multidevice_test.mjs",
+    "bump": "node scripts/bump-version.mjs",
+    "deploy": "node scripts/bump-version.mjs && wrangler pages deploy public --project-name kege-portal"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260911.1",
+    "wrangler": "4.80.0"
+  }
+}

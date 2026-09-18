@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>凯格看板 · 管理后台</title>
+<style>
+  :root{
+    --navy:#0C1D3A; --deep:#1B3A5C; --blue:#1a4a7a; --gold:#D4A843;
+    --red:#C0392B; --teal:#0E8C7F; --bg:#f4f6f9; --line:#e3e8ef;
+    --txt:#22314a; --muted:#6b7a90;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  /* ---------- 登录 ---------- */
+  #loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--deep) 60%,var(--blue) 100%)}
+  .login-card{background:#fff;border-radius:12px;padding:40px 36px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .login-card h1{font-size:18px;color:var(--navy);margin-bottom:4px}
+  .login-card .sub{color:var(--muted);font-size:12px;margin-bottom:24px}
+  .login-card input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;margin-bottom:14px}
+  .login-card input:focus{outline:2px solid var(--gold);border-color:transparent}
+  .login-err{color:var(--red);font-size:12px;min-height:16px;margin-bottom:8px}
+  /* ---------- 主框架 ---------- */
+  #appView{display:none}
+  header{background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 24px;height:56px;gap:24px;position:sticky;top:0;z-index:10}
+  header .brand{font-weight:700;letter-spacing:.5px}
+  header .brand b{color:var(--gold)}
+  nav{display:flex;gap:4px;flex:1}
+  nav button{background:none;border:none;color:#c8d4e6;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+  nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+  nav button.on{background:rgba(212,168,67,.18);color:var(--gold);font-weight:600}
+  header .who{font-size:12px;color:#9fb2cc}
+  header .who a{color:#c8d4e6;cursor:pointer;margin-left:12px}
+  main{max-width:1180px;margin:24px auto;padding:0 20px}
+  .toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .toolbar h2{font-size:17px;color:var(--navy)}
+  .toolbar .spacer{flex:1}
+  .hint{color:var(--muted);font-size:12px}
+  /* ---------- 组件 ---------- */
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(12,29,58,.08)}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle}
+  th{background:#eef2f7;color:#41526d;font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td input[type=text],td input[type=number],td select{padding:5px 7px;border:1px solid var(--line);border-radius:6px;font-size:13px;width:100%;min-width:60px}
+  td input:focus,select:focus{outline:2px solid rgba(212,168,67,.4)}
+  .btn{border:none;border-radius:7px;padding:7px 14px;cursor:pointer;font-size:13px}
+  .btn-p{background:var(--blue);color:#fff}
+  .btn-p:hover{background:var(--deep)}
+  .btn-g{background:var(--gold);color:#3d2e05;font-weight:600}
+  .btn-d{background:#fdecea;color:var(--red)}
+  .btn-s{background:#eef2f7;color:#41526d;padding:5px 10px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px}
+  .tg-pending{background:#eef2f7;color:#5b6b84}
+  .tg-progress{background:#e8f1fb;color:#1a5da8}
+  .tg-done{background:#e6f5f2;color:var(--teal)}
+  .tg-risk{background:#fdecea;color:var(--red)}
+  .grp{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(12,29,58,.08);margin-bottom:18px;overflow:hidden}
+  .grp-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#f8fafc;border-bottom:1px solid var(--line)}
+  .grp-head .num{background:var(--navy);color:var(--gold);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+  .grp-head input{padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+  .grp-head .cnt{color:var(--muted);font-size:12px}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .kpi-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(12,29,58,.08);border-top:3px solid var(--gold)}
+  .kpi-card .lbl{color:var(--muted);font-size:13px}
+  .kpi-card .val{font-size:28px;font-weight:800;color:var(--navy);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi-card .val small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+  .kpi-card input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;margin-top:10px;font-size:14px}
+  .pager{display:flex;gap:8px;align-items:center;margin-top:14px}
+  .modal-mask{position:fixed;inset:0;background:rgba(12,29,58,.55);display:none;align-items:center;justify-content:center;z-index:50}
+  .modal-mask.show{display:flex}
+  .modal{background:#fff;border-radius:12px;width:680px;max-width:92vw;max-height:82vh;overflow:auto;padding:22px}
+  .modal h3{color:var(--navy);margin-bottom:14px}
+  .modal .close{float:right;cursor:pointer;color:var(--muted);font-size:18px;border:none;background:none}
+  .qa{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+  .qa .k{color:var(--blue);font-weight:600;font-size:12px;margin-bottom:4px}
+  .qa .v{white-space:pre-wrap;font-size:13px}
+  .qa .v.empty{color:#b6c0cf}
+  #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;
+    padding:10px 22px;border-radius:24px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  #toast.show{opacity:.95}
+  #toast.err{background:var(--red)}
+  .json{font-family:Consolas,monospace;font-size:12px;color:#41526d;background:#f6f8fb;border-radius:6px;padding:8px;margin-top:6px;white-space:pre-wrap;word-break:break-all}
+  .empty-tip{color:var(--muted);text-align:center;padding:30px 0}
+  a.link{color:var(--blue)}
+</style>
+</head>
+<body>
+
+<!-- ============ 登录 ============ -->
+<div id="loginView">
+  <div class="login-card">
+    <h1>凯格看板 · 管理后台</h1>
+    <div class="sub">请输入管理员密码登录</div>
+    <input type="password" id="pwd" placeholder="管理员密码" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn btn-g" style="width:100%" onclick="doLogin()">登 录</button>
+  </div>
+</div>
+
+<!-- ============ 主界面 ============ -->
+<div id="appView">
+  <header>
+    <div class="brand">凯格<b>看板</b>管理</div>
+    <nav id="nav">
+      <button data-tab="tasks" class="on" onclick="switchTab('tasks')">任务看板</button>
+      <button data-tab="systems" onclick="switchTab('systems')">系统管理</button>
+      <button data-tab="kpis" onclick="switchTab('kpis')">KPI 管理</button>
+      <button data-tab="mats" onclick="switchTab('mats')">资料管理</button>
+      <button data-tab="surveys" onclick="switchTab('surveys')">问卷提交</button>
+      <button data-tab="audit" onclick="switchTab('audit')">审计日志</button>
+    </nav>
+    <div class="who">admin<a onclick="logout()">退出</a></div>
+  </header>
+  <main>
+    <div id="tab-tasks"></div>
+    <div id="tab-systems" style="display:none"></div>
+    <div id="tab-kpis" style="display:none"></div>
+    <div id="tab-mats" style="display:none"></div>
+    <div id="tab-surveys" style="display:none"></div>
+    <div id="tab-audit" style="display:none"></div>
+  </main>
+</div>
+
+<!-- 问卷明细弹窗 -->
+<div class="modal-mask" id="modalMask" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">×</button>
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const API = location.origin + '/api/v1';
+const TOKEN_KEY = 'kege_admin_token';
+const STATUS = {pending:'待启动', progress:'进行中', done:'已完成', risk:'风险'};
+const TRACKS = {domestic:'国内轨道', overseas:'海外轨道'};
+
+/* ---------- 基础 ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function toast(msg,err){const t=document.getElementById('toast');t.textContent=msg;t.className=err?'show err':'show';setTimeout(()=>t.className='',2600)}
+async function api(method,url,body){
+  const h={'Content-Type':'application/json'};
+  const t=localStorage.getItem(TOKEN_KEY);
+  if(t)h['Authorization']='Bearer '+t;
+  const r=await fetch(API+url,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  if(r.status===401){logout();throw new Error('登录已过期，请重新登录')}
+  let j;
+  try{j=await r.json()}catch(e){throw new Error('响应解析失败 (HTTP '+r.status+')')}
+  if(j.code!==0)throw new Error(j.msg||('HTTP '+r.status));
+  return j.data;
+}
+
+/* ---------- 登录 ---------- */
+async function doLogin(){
+  const pwd=document.getElementById('pwd').value.trim();
+  if(!pwd)return;
+  document.getElementById('loginErr').textContent='';
+  try{
+    const r=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pwd})});
+    const j=await r.json();
+    if(j.code!==0){document.getElementById('loginErr').textContent=j.msg||'登录失败';return}
+    localStorage.setItem(TOKEN_KEY,j.data.access_token);
+    enter();
+  }catch(e){document.getElementById('loginErr').textContent='网络错误：'+e.message}
+}
+function logout(){localStorage.removeItem(TOKEN_KEY);document.getElementById('appView').style.display='none';document.getElementById('loginView').style.display='flex'}
+function enter(){
+  document.getElementById('loginView').style.display='none';
+  document.getElementById('appView').style.display='block';
+  switchTab('tasks');
+}
+
+/* ---------- 标签 ---------- */
+const loaders={tasks:loadTasks,systems:loadSystems,kpis:loadKpis,mats:loadMats,surveys:loadSurveys,audit:loadAudit};
+function switchTab(name){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  ['tasks','systems','kpis','mats','surveys','audit'].forEach(t=>document.getElementById('tab-'+t).style.display=t===name?'':'none');
+  loaders[name]().catch(e=>toast(e.message,true));
+}
+
+/* ---------- 任务看板 ---------- */
+async function loadTasks(){
+  const rows=await api('GET','/admin/tasks');
+  const box=document.getElementById('tab-tasks');
+  let html=`<div class="toolbar"><h2>双轨任务看板</h2><span class="hint">保存时携带版本号，冲突会提示并自动刷新</span></div>`;
+  for(const track of ['domestic','overseas']){
+    const list=rows.filter(r=>r.track===track);
+    html+=`<div class="toolbar" style="margin:14px 0 8px"><b style="color:var(--navy)">${TRACKS[track]||track}</b><span class="hint">${list.length} 项</span></div>`;
+    html+=`<table><thead><tr><th style="width:32%">任务</th><th style="width:12%">负责</th><th style="width:9%">截止</th><th style="width:11%">状态</th><th style="width:7%">排序</th><th style="width:9%"></th></tr></thead><tbody>`;
+    for(const t of list){
+      html+=`<tr data-id="${t.id}">
+        <td><input type="text" data-f="title" value="${esc(t.title)}"></td>
+        <td><input type="text" data-f="owner" value="${esc(t.owner||'')}"></td>
+        <td><input type="text" data-f="deadline" value="${esc(t.deadline||'')}"></td>
+        <td><select data-f="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k===t.status?' selected':''}>${v}</option>`).join('')}</select></td>
+        <td><input type="number" data-f="sort_order" value="${t.sort_order??0}"></td>
+        <td><button class="btn btn-s" onclick="saveTask(${t.id},${t.version},this)">保存</button></td>
+      </tr>`;
+    }
+    html+=`</tbody></table>`;
+  }
+  box.innerHTML=html;
+}
+async function saveTask(id,version,btn){
+  const tr=btn.closest('tr');
+  const body={version};
+  tr.querySelectorAll('[data-f]').forEach(el=>{body[el.dataset.f]=el.type==='number'?parseInt(el.value||'0',10):el.value});
+  btn.disabled=true;
+  try{
+    await api('PATCH','/admin/tasks/'+id,body);
+    toast('已保存');
+    loadTasks();
+  }catch(e){toast(e.message,true);loadTasks()}
+}
+
+/* ---------- 系统管理 ---------- */
+let SYS_GROUPS=[];
+async function loadSystems(){
+  const data=await api('GET','/dashboard/bundle');
+  SYS_GROUPS=data.systems.groups;
+  const box=document.getElementById('tab-systems');
+  let html=`<div class="toolbar"><h2>系统清单管理</h2><span class="hint">${SYS_GROUPS.reduce((n,g)=>n+(g.items||[]).length,0)} 个系统 / ${SYS_GROUPS.length} 个分组</span></div>`;
+  for(const g of SYS_GROUPS){
+    html+=`<div class="grp" data-gid="${g.id}">
+      <div class="grp-head">
+        <span class="num">${esc(g.num)}</span>
+        <input type="text" data-gf="title" value="${esc(g.title)}" style="width:220px">
+        <input type="text" data-gf="subtitle" value="${esc(g.subtitle||'')}" style="width:260px;color:var(--muted)">
+        <button class="btn btn-s" onclick="saveGroup(${g.id},this)">存组名</button>
+        <span class="cnt">${(g.items||[]).length} 项</span>
+      </div>
+      <table><thead><tr><th style="width:24%">名称</th><th style="width:26%">地址</th><th style="width:20%">说明</th><th style="width:8%">排序</th><th style="width:6%">启用</th><th style="width:12%"></th></tr></thead><tbody>`;
+    for(const it of (g.items||[])){
+      html+=`<tr data-iid="${it.id}">
+        <td><input type="text" data-f="name" value="${esc(it.name)}"></td>
+        <td><input type="text" data-f="url" value="${esc(it.url||'')}"></td>
+        <td><input type="text" data-f="description" value="${esc(it.description||'')}"></td>
+        <td><input type="number" data-f="sort_order" value="${it.sort_order??0}"></td>
+        <td style="text-align:center"><input type="checkbox" data-f="is_active" ${it.is_active?'checked':''}></td>
+        <td>
+          <button class="btn btn-s" onclick="saveItem(${it.id},this)">保存</button>
+          <button class="btn btn-s" style="color:var(--red)" onclick="delItem(${it.id},'${esc(it.name)}',this)">删除</button>
+        </td>
+      </tr>`;
+    }
+    html+=`</tbody></table>
+      <div style="display:flex;gap:8px;padding:10px 14px;background:#fcfdff;border-top:1px dashed var(--line)">
+        <input type="text" placeholder="新系统名称" class="new-name" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;width:240px">
+        <input type="text" placeholder="访问地址 http://…" class="new-url" style="padding:5px 8px;border:1px solid var(--line);border-radius:6px;width:280px">
+        <button class="btn btn-p" onclick="addItem(${g.id},this)">新增条目</button>
+      </div>
+    </div>`;
+  }
+  box.innerHTML=html;
+}
+async function saveGroup(gid,btn){
+  const head=btn.closest('.grp-head');
+  const body={};
+  head.querySelectorAll('[data-gf]').forEach(el=>{if(el.value.trim())body[el.dataset.gf]=el.value.trim()});
+  btn.disabled=true;
+  try{await api('PATCH','/admin/groups/'+gid,body);toast('分组已保存')}
+  catch(e){toast(e.message,true)}
+  btn.disabled=false;
+}
+async function saveItem(iid,btn){
+  const tr=btn.closest('tr');
+  const body={};
+  tr.querySelectorAll('[data-f]').forEach(el=>{
+    body[el.dataset.f]=el.type==='checkbox'?el.checked:(el.type==='number'?parseInt(el.value||'0',10):el.value);
+  });
+  btn.disabled=true;
+  try{await api('PATCH','/admin/systems/'+iid,body);toast('已保存')}
+  catch(e){toast(e.message,true)}
+  btn.disabled=false;
+}
+async function delItem(iid,name,btn){
+  if(!confirm('确认删除系统条目「'+name+'」？此操作不可恢复。'))return;
+  try{await api('DELETE','/admin/systems/'+iid);toast('已删除');loadSystems()}
+  catch(e){toast(e.message,true)}
+}
+async function addItem(gid,btn){
+  const wrap=btn.parentElement;
+  const name=wrap.querySelector('.new-name').value.trim();
+  const url=wrap.querySelector('.new-url').value.trim();
+  if(!name){toast('请填写新系统名称',true);return}
+  btn.disabled=true;
+  try{await api('POST','/admin/systems',{group_id:gid,name,url});toast('已新增');loadSystems()}
+  catch(e){toast(e.message,true);btn.disabled=false}
+}
+
+/* ---------- KPI ---------- */
+let KPI_CUR=[];
+async function loadKpis(){
+  const kdata=await api('GET','/dashboard/kpis');
+  KPI_CUR=kdata.current||kdata;
+  const box=document.getElementById('tab-kpis');
+  let html=`<div class="toolbar"><h2>KPI 指标</h2><span class="hint">修改数值后点击保存，将追加一条新快照（保留历史）</span></div><div class="kpi-grid">`;
+  for(const k of KPI_CUR){
+    html+=`<div class="kpi-card" data-code="${esc(k.code)}">
+      <div class="lbl">${esc(k.label)} <span style="color:#b6c0cf">(${esc(k.code)})</span></div>
+      <div class="val">${Number(k.value).toLocaleString('zh-CN')}<small>${esc(k.unit||'')}</small></div>
+      <input type="number" placeholder="输入新数值" class="kpi-newval">
+      <button class="btn btn-p" style="margin-top:8px;width:100%" onclick="saveKpi('${esc(k.code)}',this)">保存新数值</button>
+    </div>`;
+  }
+  html+=`</div>`;
+  // 趋势图（快照历史）
+  let trend='';
+  try{
+    const hist=await api('GET','/admin/kpis/history?limit_per_code=50');
+    trend=`<div class="toolbar" style="margin-top:26px"><h2>历史趋势</h2><span class="hint">每次保存生成一个快照点</span></div><div class="kpi-grid">`;
+    for(const g of hist){
+      trend+=`<div class="kpi-card" style="border-top-color:var(--blue)">
+        <div class="lbl">${esc(g.label)} <span style="color:#b6c0cf">${g.points.length} 个快照</span></div>
+        ${sparkline(g.points)}
+        <div class="hint" style="margin-top:6px">最新 ${Number(g.points.length?g.points[g.points.length-1].value:0).toLocaleString('zh-CN')} ${esc(g.unit||'')}</div>
+      </div>`;
+    }
+    trend+=`</div>`;
+  }catch(e){trend=''}
+  box.innerHTML=html+trend;
+}
+function sparkline(points){
+  if(!points||points.length<2)return '<div class="empty-tip" style="padding:14px 0">快照不足 2 个，暂无趋势</div>';
+  const W=200,H=56,P=4;
+  const vals=points.map(p=>p.value);
+  const min=Math.min(...vals),max=Math.max(...vals),span=(max-min)||1;
+  const pts=vals.map((v,i)=>{
+    const x=P+i*(W-2*P)/(vals.length-1);
+    const y=H-P-(v-min)/span*(H-2*P);
+    return x.toFixed(1)+','+y.toFixed(1);
+  }).join(' ');
+  const last=points[points.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:8px">
+    <polyline points="${pts}" fill="none" stroke="#1a4a7a" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="3" fill="#D4A843"/>
+  </svg>
+  <div class="hint">${esc((last.captured_at||'').slice(0,16).replace('T',' '))}</div>`;
+}
+async function saveKpi(code,btn){
+  const card=btn.closest('.kpi-card');
+  const v=card.querySelector('.kpi-newval').value;
+  if(v===''){toast('请先输入新数值',true);return}
+  const k=KPI_CUR.find(x=>x.code===code);
+  btn.disabled=true;
+  try{
+    await api('PUT','/admin/kpis',[{code,label:k.label,value:parseInt(v,10),unit:k.unit,note:'后台手工更新'}]);
+    toast('KPI 已更新');loadKpis();
+  }catch(e){toast(e.message,true);btn.disabled=false}
+}
+
+/* ---------- 资料管理 ---------- */
+async function loadMats(){
+  const data=await api('GET','/materials/bundle');
+  const box=document.getElementById('tab-mats');
+  let html=`<div class="toolbar"><h2>资料库文件</h2><span class="hint">共 ${data.materials.length} 份 · 文件实体存服务器 data/materials/ · 看板页面会自动同步这份清单</span></div>`;
+  if(!data.materials.length){box.innerHTML=html+`<div class="empty-tip">服务器暂无资料。可在看板页面导入文件，会自动上传到这里。</div>`;return}
+  html+=`<table><thead><tr><th>文件名</th><th>分类</th><th>类型</th><th>大小</th><th>上传时间</th><th style="width:14%"></th></tr></thead><tbody>`;
+  const fmt=s=>s>1048576?(s/1048576).toFixed(1)+' MB':(s/1024).toFixed(1)+' KB';
+  for(const m of data.materials){
+    html+=`<tr>
+      <td>${esc(m.name)}</td>
+      <td><span class="tag tg-progress">${esc(m.category||'其他')}</span></td>
+      <td>${esc(m.kind)}</td>
+      <td>${fmt(m.size||0)}</td>
+      <td style="white-space:nowrap">${esc(m.addedAt?new Date(m.addedAt).toISOString().slice(0,16).replace('T',' '):'')}</td>
+      <td>
+        <a class="btn btn-s" style="text-decoration:none" href="${esc(m.url)}" target="_blank">查看</a>
+        <button class="btn btn-s" style="color:var(--red)" onclick="delMat('${esc(m.id)}','${esc(m.name)}',this)">删除</button>
+      </td>
+    </tr>`;
+  }
+  box.innerHTML=html+`</tbody></table>`;
+}
+async function delMat(id,name,btn){
+  if(!confirm('确认从服务器删除「'+name+'」？各设备看板将同步移除。'))return;
+  btn.disabled=true;
+  try{await api('DELETE','/materials/'+id);toast('已删除');loadMats()}
+  catch(e){toast(e.message,true);btn.disabled=false}
+}
+
+/* ---------- 问卷 ---------- */
+let SURVEY={page:1,total:0,page_size:20,items:[]};
+async function loadSurveys(page){
+  page=page||1;
+  SURVEY=await api('GET','/admin/surveys?page='+page+'&page_size=20');
+  const box=document.getElementById('tab-surveys');
+  let html=`<div class="toolbar"><h2>战略调研问卷</h2><span class="hint">共 ${SURVEY.total} 份</span><span class="spacer"></span>
+    <button class="btn btn-p" onclick="exportSurveys()">导出 CSV</button></div>`;
+  if(!SURVEY.items.length){box.innerHTML=html+`<div class="empty-tip">暂无提交记录</div>`;return}
+  html+=`<table><thead><tr><th>#</th><th>部门</th><th>姓名</th><th>联系电话</th><th>填写日期</th><th>提交时间</th><th></th></tr></thead><tbody>`;
+  for(const s of SURVEY.items){
+    html+=`<tr><td>${s.id}</td><td>${esc(s.dept||'')}</td><td>${esc(s.name||'')}</td><td>${esc(s.phone||'')}</td>
+      <td>${esc(s.submit_date||'')}</td><td>${esc((s.submitted_at||'').replace('T',' ').slice(0,19))}</td>
+      <td><button class="btn btn-s" onclick="surveyDetail(${s.id})">查看明细</button></td></tr>`;
+  }
+  const pages=Math.max(1,Math.ceil(SURVEY.total/SURVEY.page_size));
+  html+=`</tbody></table><div class="pager">
+    <button class="btn btn-s" ${SURVEY.page<=1?'disabled':''} onclick="loadSurveys(${SURVEY.page-1})">上一页</button>
+    <span class="hint">第 ${SURVEY.page} / ${pages} 页</span>
+    <button class="btn btn-s" ${SURVEY.page>=pages?'disabled':''} onclick="loadSurveys(${SURVEY.page+1})">下一页</button>
+  </div>`;
+  box.innerHTML=html;
+}
+function surveyDetail(id){
+  const s=SURVEY.items.find(x=>x.id===id);
+  if(!s)return;
+  document.getElementById('modalTitle').textContent='问卷明细 · '+(s.dept||'匿名')+(s.name?(' / '+s.name):'');
+  const ans=s.answers||{};
+  const labels={dept:'部门',name:'姓名',phone:'联系电话',submit_date:'填写日期'};
+  let html='';
+  for(const[k,v]of Object.entries(ans)){
+    if(!v)continue;
+    html+=`<div class="qa"><div class="k">${esc(labels[k]||k.toUpperCase())}</div><div class="v">${esc(v)}</div></div>`;
+  }
+  document.getElementById('modalBody').innerHTML=html||'<div class="empty-tip">无填写内容</div>';
+  document.getElementById('modalMask').classList.add('show');
+}
+function closeModal(){document.getElementById('modalMask').classList.remove('show')}
+async function exportSurveys(){
+  try{
+    const all=await api('GET','/admin/surveys?page=1&page_size=200');
+    const rows=[['ID','部门','姓名','电话','填写日期','提交时间']];
+    for(const s of all.items){
+      rows.push([s.id,s.dept||'',s.name||'',s.phone||'',s.submit_date||'',s.submitted_at||'']);
+      const ans=s.answers||{};
+      for(const[k,v]of Object.entries(ans)){if(v)rows.push(['','','','','',k+': '+v])}
+    }
+    const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='问卷提交_'+new Date().toISOString().slice(0,10)+'.csv';
+    a.click();
+    toast('已导出 '+all.items.length+' 份');
+  }catch(e){toast(e.message,true)}
+}
+
+/* ---------- 审计 ---------- */
+async function loadAudit(){
+  const rows=await api('GET','/admin/audit-logs');
+  const box=document.getElementById('tab-audit');
+  let html=`<div class="toolbar"><h2>审计日志</h2><span class="hint">最近 ${rows.length} 条操作留痕</span></div>`;
+  if(!rows.length){box.innerHTML=html+`<div class="empty-tip">暂无日志</div>`;return}
+  html+=`<table><thead><tr><th>时间</th><th>动作</th><th>对象</th><th>IP</th><th>变更</th></tr></thead><tbody>`;
+  for(const r of rows){
+    html+=`<tr><td style="white-space:nowrap">${esc(r.created_at.replace('T',' ').slice(0,19))}</td>
+      <td><span class="tag ${r.action==='DELETE'?'tg-risk':(r.action==='CREATE'?'tg-done':'tg-progress')}">${esc(r.action)}</span></td>
+      <td>${esc(r.resource)}#${esc(r.resource_id)}</td><td>${esc(r.ip||'')}</td>
+      <td style="max-width:420px"><div class="json">${esc(JSON.stringify({before:r.before,after:r.after}))}</div></td></tr>`;
+  }
+  box.innerHTML=html+`</tbody></table>`;
+}
+
+/* ---------- 启动 ---------- */
+(async function(){
+  if(localStorage.getItem(TOKEN_KEY)){
+    try{await api('GET','/admin/tasks');enter();return}catch(e){}
+  }
+  document.getElementById('loginView').style.display='flex';
+})();
+</script>
+</body>
+</html>
