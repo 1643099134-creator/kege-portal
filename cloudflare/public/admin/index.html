@@ -466,7 +466,7 @@ async function loadAudit(page,psize){
   AUDIT={page:data.page||page,total:data.total||0,page_size:data.page_size||psize,items:data.items||[],pages:Math.max(1,Math.ceil((data.total||0)/(data.page_size||psize)))};
   const box=document.getElementById('tab-audit');
   const ACTOR={'admin':'tg-progress','guest':'tg-done','anonymous':'tg-risk'};
-  let html=`<div class="toolbar"><h2>审计日志</h2><span class="hint">共 ${AUDIT.total} 条 · 时间为北京时间 · 操作者：admin=管理员 guest=持口令访客 anonymous=匿名/失败尝试</span></div>`;
+  let html=`<div class="toolbar"><h2>审计日志</h2><span class="hint">共 ${AUDIT.total} 条 · 保留 7 天自动清理 · 时间为北京时间 · 操作者：admin=管理员 guest=持口令访客 anonymous=匿名/失败尝试</span></div>`;
   if(!AUDIT.items.length){box.innerHTML=html+'<div class="empty-tip">暂无日志</div>';return}
   html+=`<div class="table-scroll"><table><thead><tr><th>时间(北京)</th><th>操作者</th><th>动作</th><th>对象</th><th>IP</th><th>变更</th></tr></thead><tbody>`;
   for(const r of AUDIT.items){

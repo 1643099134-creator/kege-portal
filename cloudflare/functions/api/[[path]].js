@@ -3,7 +3,7 @@
 import { Hono } from 'hono';
 import {
   Biz, BizCode, ok, errBody, nowIso,
-  createToken, requireAdmin, d1all, d1first, d1run, writeAudit,
+  createToken, requireAdmin, d1all, d1first, d1run, writeAudit, purgeAudit,
 } from '../lib.js';
 
 const app = new Hono();
@@ -324,6 +324,8 @@ app.get(`${API}/admin/surveys`, async (c) => {
 // ---------- 审计 ----------
 app.get(`${API}/admin/audit-logs`, async (c) => {
   await requireAdmin(c);
+  // 惰性清理：读取前先清掉超过 7 天保留期的日志（幂等）
+  await purgeAudit(c);
   // 修复(2026-09)：加分页（此前固定 LIMIT 200，早期记录 API 永远读不到）
   const page = Number(c.req.query('page') || 1);
   const pageSize = Number(c.req.query('page_size') || 100);

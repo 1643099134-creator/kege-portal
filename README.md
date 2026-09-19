@@ -24,7 +24,7 @@ kege-portal/
 cd cloudflare
 npm install          # 安装依赖（wrangler 已锁定 4.80，适配 Node 20）
 npm run dev          # 本地开发 http://127.0.0.1:8799
-npm test             # 全量回归（契约+安全 58 项 + 多设备同步 16 项）
+npm test             # 全量回归（契约+安全 59 项 + 多设备同步 16 项）
 npm run deploy       # 自动 bump 前端版本号 → 部署 Cloudflare Pages
 ```
 
@@ -51,5 +51,5 @@ npm run deploy       # 自动 bump 前端版本号 → 部署 Cloudflare Pages
 
 ```powershell
 curl https://kege-portal.pages.dev/api/v1/healthz   # 期望 auth_configured:true
-cd cloudflare; npm test                              # 74 项全过
+cd cloudflare; npm test                              # 75 项全过
 ```

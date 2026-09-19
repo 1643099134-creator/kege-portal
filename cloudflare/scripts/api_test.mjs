@@ -4,6 +4,8 @@
 // 凭证来源（修复(2026-09e 审计#3)：脚本不硬编码任何密码/口令）：
 //   优先环境变量 TEST_PWD / TEST_PASSCODE，否则从 .dev.vars 读取（本地 dev 值）
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 const BASE = process.env.TEST_BASE || 'http://127.0.0.1:8799/api/v1';
 const HOST = BASE.replace(/\/api\/v1$/, '');
 function devVar(key) {
@@ -128,6 +130,23 @@ check('审计日志(分页)', j.body.code === 0 && Array.isArray(j.body.data.ite
   && typeof j.body.data.items[0].before === 'object');
 j = await J(await fetch(BASE + '/admin/audit-logs?page=0&page_size=999', { headers: AH }));
 check('审计分页参数错误', j.body.code === 40001);
+
+// 9b. 审计保留期：超过 7 天的日志在读取时被惰性清理
+function seedExpiredAudit() {
+  const wr = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url));
+  execFileSync(process.execPath, [
+    wr, 'd1', 'execute', 'kege-portal-db', '--local',
+    '--command',
+    "INSERT INTO audit_log (actor,action,resource,resource_id,created_at) VALUES ('admin','TEST_EXPIRED','test','old',strftime('%Y-%m-%dT%H:%M:%fZ','now','-8 days'))",
+  ], { stdio: 'pipe' });
+}
+seedExpiredAudit();
+j = await J(await fetch(BASE + '/admin/audit-logs?page=1&page_size=200', { headers: AH }));
+const auditLastPage = Math.max(1, Math.ceil((j.body.data.total || 0) / 200));
+j = await J(await fetch(BASE + '/admin/audit-logs?page=' + auditLastPage + '&page_size=200', { headers: AH }));
+check('审计7天自动清理', Array.isArray(j.body.data.items)
+  && !j.body.data.items.some(r => r.action === 'TEST_EXPIRED'),
+  `lastPage=${auditLastPage} hasExpired=${j.body.data.items.some(r => r.action === 'TEST_EXPIRED')}`);
 
 // 10. 资料库（2026-09 整改：上传需管理员；大小限制；HTML 预览 CSP）
 // 10a. 管理员上传 txt

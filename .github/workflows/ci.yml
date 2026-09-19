@@ -44,7 +44,7 @@ jobs:
           done
           curl -sf http://127.0.0.1:8799/api/v1/healthz
 
-      - name: 全量回归（78 契约安全 + 16 多设备同步）
+      - name: 全量回归（59 契约安全 + 16 多设备同步）
         working-directory: cloudflare
         env:
           TEST_PWD: ci-admin-pass

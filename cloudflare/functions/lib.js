@@ -124,6 +124,22 @@ export async function d1run(c, sql, ...args) {
 }
 
 // ---------- 审计 ----------
+// 保留期：7 天（企业合规），到期日志在写入/读取审计时惰性清理（幂等，走 idx_audit_time 索引）
+const AUDIT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+
+// 惰性清理：删除超过保留期的审计日志。失败不阻断主流程（清理属后台维护）。
+export async function purgeAudit(c) {
+  try {
+    await d1run(
+      c,
+      'DELETE FROM audit_log WHERE created_at < ?',
+      new Date(Date.now() - AUDIT_RETENTION_MS).toISOString()
+    );
+  } catch (e) {
+    // 忽略清理失败，仅保留现有日志
+  }
+}
+
 export async function writeAudit(c, { actor = 'admin', action, resource, resourceId, before, after }) {
   const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || null;
   const ua = (c.req.header('user-agent') || '').slice(0, 256);
@@ -136,4 +152,5 @@ export async function writeAudit(c, { actor = 'admin', action, resource, resourc
     after ? JSON.stringify(after) : null,
     ip, ua, nowIso()
   );
+  await purgeAudit(c);
 }
