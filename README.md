@@ -11,7 +11,7 @@ kege-portal/
 │   ├── functions/        后端 API（Hono，Pages Functions，单文件路由）
 │   ├── public/           前端（内联 React 门户 + admin/ 管理台 + portal-compat.js 同步桥）
 │   ├── scripts/          测试与运维脚本（api_test / sync_multidevice_test / backfill 等）
-│   ├── schema.sql        D1 库表（9 张表）
+│   ├── schema.sql        D1 库表（7 张表）
 │   └── wrangler.toml     D1 + KV 绑定
 ├── 数据备份/        资料迁移源（db_*.sql + materials_*.zip），import-materials.mjs 依赖，长期保留
 ├── _legacy/         旧 Docker/FastAPI 架构（已归档，仅历史参考；含 kege-api 转换容器定义）
@@ -24,7 +24,7 @@ kege-portal/
 cd cloudflare
 npm install          # 安装依赖（wrangler 已锁定 4.80，适配 Node 20）
 npm run dev          # 本地开发 http://127.0.0.1:8799
-npm test             # 全量回归（契约+安全 75 项 + 多设备同步 16 项）
+npm test             # 全量回归（契约+安全 58 项 + 多设备同步 16 项）
 npm run deploy       # 自动 bump 前端版本号 → 部署 Cloudflare Pages
 ```
 
@@ -34,7 +34,7 @@ npm run deploy       # 自动 bump 前端版本号 → 部署 Cloudflare Pages
 
 | 能力 | 说明 |
 |---|---|
-| 公开面板 | 6 分组系统清单、双轨任务看板、KPI、问卷（匿名可读可提交） |
+| 公开面板 | 6 分组系统清单、问卷（匿名可读可提交） |
 | 资料库 | 25MB/文件，Cloudflare KV 持久存储，多设备 ≤12 秒自动同步 |
 | 权限 | 管理员密码（JWT）；访客上传/删除需操作口令（env `DELETE_PASSCODE`）；看板写仅管理员 |
 | 预览 | PDF 浏览器内直读；Office 自动转 PDF（本机计划任务 + LibreOffice 容器）；HTML/SVG 强制 CSP 沙箱 |
@@ -51,5 +51,5 @@ npm run deploy       # 自动 bump 前端版本号 → 部署 Cloudflare Pages
 
 ```powershell
 curl https://kege-portal.pages.dev/api/v1/healthz   # 期望 auth_configured:true
-cd cloudflare; npm test                              # 91 项全过
+cd cloudflare; npm test                              # 74 项全过
 ```

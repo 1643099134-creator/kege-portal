@@ -74,34 +74,6 @@ INSERT OR REPLACE INTO sys_item (id,group_id,name,icon,url,description,is_active
 INSERT OR REPLACE INTO sys_item (id,group_id,name,icon,url,description,is_active,sort_order,created_at,updated_at) VALUES (65,6,'常减压装置AI智控系统','fas fa-industry','http://47.100.21.6:9061/',NULL,1,140,'2026-09-05T03:48:20.425Z','2026-09-05T03:48:20.425Z');
 INSERT OR REPLACE INTO sys_item (id,group_id,name,icon,url,description,is_active,sort_order,created_at,updated_at) VALUES (66,6,'硅切片工艺参数智能优化系统','fas fa-microchip','http://47.100.21.6:9062/',NULL,1,150,'2026-09-05T03:48:20.425Z','2026-09-05T03:48:20.425Z');
 -- sys_item: 66 行
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (1,'摸底与方案：盘区内算力资源、政企需求','广西平台事业部','domestic','pending','2028-Q1',10,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (2,'立项与授权：报自治区主管部门','广西平台事业部','domestic','pending','2028-Q1',20,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (3,'最小可用平台上线：入口+计量+网关','共享研发中心','domestic','pending','2028-Q2',30,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (4,'用量与结算闭环：跑通审计报表','广西平台事业部+财务','domestic','pending','2027-Q3',40,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (5,'放大与复制：首个区外复制协议','广西平台事业部','domestic','pending','2028-Q1',50,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (6,'越南共建预沟通：与科通部对接','东盟平台事业部','overseas','pending','2028-Q2',60,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (7,'签署框架协议（中越双语版）','东盟数字外交总监','overseas','pending','2028-Q2',70,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (8,'现有平台扩展Token功能','共享研发中心','domestic','pending','2027-Q3',80,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (9,'首批3-5部委接入越南平台','东盟平台事业部','overseas','pending','2027-Q4',90,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (10,'越南商业化闭环','东盟平台事业部','overseas','pending','2028-Q1',100,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (11,'柬埔寨/老挝平台并行启动','东盟平台事业部','overseas','pending','2028-Q2',110,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (12,'广西平台事业部组建（40-60人）','HR+总裁办','domestic','pending','2028-Q1',120,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (13,'东盟平台事业部组建（60-90人）','HR+东信国际','overseas','pending','2028-Q2',130,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (14,'共享研发中心搭建（80-120人）','HR+技术委员会','domestic','pending','2028-Q2',140,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (15,'关键岗位招聘：首席架构师','HR','domestic','pending','2028-Q1',150,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (16,'关键岗位招聘：东盟数字外交总监','HR','overseas','pending','2028-Q1',160,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (17,'9国办事处设立（每国5-10人）','东盟平台事业部','overseas','pending','2028-Q1',170,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (18,'等保、密评、信创适配','数据主权合规总监','domestic','pending','2028-Q2',180,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (19,'模型与算法备案','数据主权合规总监','domestic','pending','2028-Q2',190,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (20,'中国数据出境安全评估','数据主权合规总监','domestic','pending','2028-Q2',200,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (21,'东盟各国数据保护法适配','数据主权合规总监','overseas','pending','2027-Q3',210,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO task (id,title,owner,track,status,deadline,sort_order,version,created_at,updated_at) VALUES (22,'跨境多币种结算合规框架','财务+合规总监','overseas','pending','2027-Q3',220,1,'2026-09-05T03:44:13.683Z','2026-09-05T03:44:13.683Z');
--- task: 22 行
-INSERT OR REPLACE INTO kpi_snapshot (id,code,label,value,unit,note,captured_at) VALUES (1,'compute','算力调用',2847392,'次','initial seed','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO kpi_snapshot (id,code,label,value,unit,note,captured_at) VALUES (2,'model','模型推理',156203891,'次','initial seed','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO kpi_snapshot (id,code,label,value,unit,note,captured_at) VALUES (3,'app','应用接入',89456,'个','initial seed','2026-09-05T03:44:13.683Z');
-INSERT OR REPLACE INTO kpi_snapshot (id,code,label,value,unit,note,captured_at) VALUES (4,'revenue','平台收入',1247580,'元','initial seed','2026-09-05T03:44:13.683Z');
--- kpi_snapshot: 4 行
 -- survey_submission: 0 行
 -- audit_log: 0 行
 INSERT OR REPLACE INTO material_file (id,name,ext,kind,size,category,stored_name,created_at) VALUES ('d16ba317344b4c76a116','测试-PDF文档.pdf','pdf','pdf',397,'预览验证','d16ba317344b4c76a116__测试-PDF文档.pdf','2026-09-05T06:06:19.719Z');

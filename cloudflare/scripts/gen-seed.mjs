@@ -53,7 +53,7 @@ function sqlLit(v) {
   return "'" + s.replace(/'/g, "''") + "'";
 }
 
-const TABLES = ['sys_group', 'sys_item', 'task', 'kpi_snapshot',
+const TABLES = ['sys_group', 'sys_item',
   'survey_submission', 'audit_log', 'material_file', 'material_board'];
 
 let out = `-- 由 scripts/gen-seed.mjs 从 ${dumpPath.split(/[\\/]/).pop()} 生成

@@ -1,6 +1,6 @@
 // 端到端 API 契约测试（对照原 FastAPI 行为 + 2026-09 安全整改回归）
 // 运行前置：cd cloudflare && npm run dev（wrangler pages dev，读取 .dev.vars）
-// 说明：问卷提交/KPI 快照为 append-only（无删除 API），测试数据以 __api_test__ 标记。
+// 说明：问卷提交为 append-only（无删除 API），测试数据以 __api_test__ 标记。
 // 凭证来源（修复(2026-09e 审计#3)：脚本不硬编码任何密码/口令）：
 //   优先环境变量 TEST_PWD / TEST_PASSCODE，否则从 .dev.vars 读取（本地 dev 值）
 import { readFileSync } from 'node:fs';
@@ -51,21 +51,15 @@ check('healthz auth_configured', j.status === 200 && j.body.auth_configured === 
 // 2. dashboard
 j = await J(await fetch(BASE + '/dashboard/bundle'));
 check('bundle 结构', j.body.code === 0 && j.body.data.systems.groups.length === 6
-  && j.body.data.tasks.length === 22 && j.body.data.kpis.current.length === 4
+  && !('tasks' in j.body.data) && !('kpis' in j.body.data)
   && typeof j.body.data.stats.new_this_month === 'number');
 check('bundle item 字段', j.body.data.systems.groups[0].items[0].is_active === true
   && 'sort_order' in j.body.data.systems.groups[0].items[0]);
-// 2026-09d 精简：GET /dashboard/tasks、/dashboard/systems 已删除（零引用），不再测试
-
-j = await J(await fetch(BASE + '/dashboard/kpis'));
-check('kpis', j.body.data.current.length === 4 && j.body.data.current[0].captured_at);
+// 2026-09 下线：任务/KPI 功能整体移除（后台页面/路由/bundle 字段），不再测试
 
 // 3. 鉴权矩阵（2026-09 整改回归：全部写/敏感读端点匿名必须 401）
 const ANON = { 'Content-Type': 'application/json' };
 const authMatrix = [
-  ['PATCH', '/admin/tasks/999999', ANON, {}],
-  ['PUT', '/admin/kpis', ANON, []],
-  ['GET', '/admin/kpis/history', null, null],
   ['POST', '/admin/systems', ANON, { group_id: 1, name: 'x' }],
   ['PATCH', '/admin/systems/999999', ANON, {}],
   ['DELETE', '/admin/systems/999999', null, null],
@@ -94,69 +88,10 @@ check('鉴权矩阵 POST /materials/upload → 403(无口令)', j.status === 403
   `http=${j.status} code=${j.body?.code}`);
 
 // 3b. 伪造 token 必须被拒
-j = await J(await fetch(BASE + '/admin/tasks', { headers: { Authorization: 'Bearer bad.token.here' } }));
+j = await J(await fetch(BASE + '/admin/surveys?page=1&page_size=1', { headers: { Authorization: 'Bearer bad.token.here' } }));
 check('admin 坏 token 401', j.status === 401);
 
-// 4. 任务乐观锁
-j = await J(await fetch(BASE + '/admin/tasks', { headers: AH }));
-check('admin tasks 列表', j.body.data.length === 22);
-const t1 = j.body.data[0];
-j = await J(await fetch(BASE + '/admin/tasks/' + t1.id, {
-  method: 'PATCH', headers: AH, body: JSON.stringify({ status: 'progress', version: 999 }),
-}));
-check('版本冲突 409/40901', j.status === 409 && j.body.code === 40901);
-j = await J(await fetch(BASE + '/admin/tasks/' + t1.id, {
-  method: 'PATCH', headers: AH, body: JSON.stringify({ status: 'progress', version: t1.version }),
-}));
-check('任务更新成功', j.body.code === 0 && j.body.data.version === t1.version + 1 && j.body.data.status === 'progress');
-// 还原（校验响应，防止还原失败导致本地库永久停留在 progress）
-j = await J(await fetch(BASE + '/admin/tasks/' + t1.id, {
-  method: 'PATCH', headers: AH, body: JSON.stringify({ status: t1.status, version: j.body.data.version }),
-}));
-check('任务状态还原', j.body.code === 0 && j.body.data.status === t1.status);
-
-// 4b. 任务新增/删除（2026-09d 管理台增删入口配套接口）
-j = await J(await fetch(BASE + '/admin/tasks', { method: 'POST', headers: ANON, body: JSON.stringify({ title: 'x' }) }));
-check('匿名新增任务 401', j.status === 401 && j.body?.code === 40101, `http=${j.status}`);
-j = await J(await fetch(BASE + '/admin/tasks', { method: 'POST', headers: AH, body: JSON.stringify({ title: '' }) }));
-check('新增任务空标题 400', j.status === 400 && j.body?.code === 40001);
-j = await J(await fetch(BASE + '/admin/tasks', {
-  method: 'POST', headers: AH,
-  body: JSON.stringify({ title: '__测试任务__', owner: '测试', track: 'overseas', status: 'pending', sort_order: 99 }),
-}));
-const nt = j.body.data;
-check('新增任务成功', j.body.code === 0 && nt.id > 0 && nt.track === 'overseas' && nt.version === 1,
-  `code=${j.body?.code}`);
-j = await J(await fetch(BASE + '/admin/tasks/' + nt.id, { method: 'DELETE', headers: ANON }));
-check('匿名删除任务 401', j.status === 401 && j.body?.code === 40101, `http=${j.status}`);
-j = await J(await fetch(BASE + '/admin/tasks/' + nt.id, { method: 'DELETE', headers: AH }));
-check('删除任务成功', j.body.code === 0);
-j = await J(await fetch(BASE + '/admin/tasks/' + nt.id, { method: 'DELETE', headers: AH }));
-check('重复删除任务 404', j.status === 404 && j.body?.code === 40401);
-
-// 4c. 2026-09e 审计修复回归
-// #8：PATCH tasks 非法 status 必须业务码 400（而非穿透 CHECK 约束变 500）
-j = await J(await fetch(BASE + '/admin/tasks/' + t1.id, {
-  method: 'PATCH', headers: AH, body: JSON.stringify({ status: '__bad__', version: t1.version }),
-}));
-check('任务非法 status 400', j.status === 400 && j.body?.code === 40001, `http=${j.status}`);
-
-// 5. KPI
-j = await J(await fetch(BASE + '/admin/kpis', {
-  method: 'PUT', headers: AH,
-  body: JSON.stringify([{ code: 'compute', label: '算力调用', value: 3000000, unit: '次', note: '__api_test__' }]),
-}));
-check('KPI 追加快照', j.body.code === 0 && j.body.data.count === 1);
-j = await J(await fetch(BASE + '/admin/kpis/history?limit_per_code=50', { headers: AH }));
-check('KPI 历史(窗口函数)', j.body.code === 0 && j.body.data.find(g => g.code === 'compute').points.length >= 2);
-j = await J(await fetch(BASE + '/admin/kpis/history?limit_per_code=9999', { headers: AH }));
-check('KPI 历史参数错误', j.body.code === 40001);
-j = await J(await fetch(BASE + '/admin/kpis/history?limit_per_code=1', { headers: AH }));
-check('KPI 历史每code限1条', j.body.code === 0 && j.body.data.every(g => g.points.length === 1));
-j = await J(await fetch(BASE + '/dashboard/kpis'));
-check('KPI 最新值生效', j.body.data.current.find(k => k.code === 'compute').value === 3000000);
-
-// 6. 系统 CRUD
+// 4. 系统 CRUD
 j = await J(await fetch(BASE + '/admin/systems', {
   method: 'POST', headers: AH, body: JSON.stringify({ group_id: 1, name: '__测试系统__', url: 'http://x' }),
 }));
@@ -189,7 +124,7 @@ check('问卷列表', j.body.data.total >= 1 && j.body.data.items.some(s => s.an
 // 9. 审计（分页结构 + 记录存在）
 j = await J(await fetch(BASE + '/admin/audit-logs?page=1&page_size=100', { headers: AH }));
 check('审计日志(分页)', j.body.code === 0 && Array.isArray(j.body.data.items)
-  && j.body.data.items.length >= 4 && j.body.data.items.some(r2 => r2.resource === 'task')
+  && j.body.data.items.length >= 4 && j.body.data.items.some(r2 => r2.resource === 'system')
   && typeof j.body.data.items[0].before === 'object');
 j = await J(await fetch(BASE + '/admin/audit-logs?page=0&page_size=999', { headers: AH }));
 check('审计分页参数错误', j.body.code === 40001);

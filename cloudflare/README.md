@@ -11,7 +11,7 @@
 cd cloudflare
 npm install
 npm run schema:local        # 建表（幂等）
-npm run seed:local          # 灌种子数据（22 任务/6 分组/KPI）
+npm run seed:local          # 灌种子数据（6 分组/系统清单）
 npm run dev                 # wrangler pages dev，端口 8799，自动读取 .dev.vars
 npm test                    # api_test + sync_multidevice_test（全部走本地，不碰生产）
 ```
@@ -77,7 +77,7 @@ npx wrangler pages deployment rollback <deployment-id>   # 秒级回滚
 | CORS | 仅同源/本机开发反射 Origin，无 credentials |
 | 静态页面 | `public/_headers` 注入限制性 CSP（白名单 cdnjs/Google Fonts/officeapps）、nosniff、Referrer-Policy、Permissions-Policy；`migrate_id` 迁移路径仅限管理员（防持口令访客覆写资料字节） |
 | 匿名提交 | 问卷每 IP 5 条/小时限流；操作口令错误每 IP 15 分钟 10 次限流 |
-| 审计 | materials 上传/删除/分类/字节覆写(migrate)、boards CRUD、tasks 增/删/改、登录与口令失败事件全部留痕；`GET /admin/audit-logs?page=&page_size=`（≤200/页），管理台展示操作者（admin/guest/anonymous）+ 北京时间 + 翻页 |
+| 审计 | materials 上传/删除/分类/字节覆写(migrate)、boards CRUD、systems/groups CRUD、登录与口令失败事件全部留痕；`GET /admin/audit-logs?page=&page_size=`（≤200/页），管理台展示操作者（admin/guest/anonymous）+ 北京时间 + 翻页 |
 
 ## 6. 运维注意事项
 

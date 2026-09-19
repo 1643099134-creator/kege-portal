@@ -25,31 +25,6 @@ CREATE TABLE IF NOT EXISTS sys_item (
 );
 CREATE INDEX IF NOT EXISTS idx_sys_item_group_active ON sys_item(group_id, is_active);
 
-CREATE TABLE IF NOT EXISTS task (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  owner TEXT,
-  track TEXT NOT NULL DEFAULT 'domestic' CHECK(track IN ('domestic','overseas')),
-  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','progress','done','risk')),
-  deadline TEXT,
-  sort_order INTEGER NOT NULL DEFAULT 0,
-  version INTEGER NOT NULL DEFAULT 1,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-);
-CREATE INDEX IF NOT EXISTS idx_task_track_status ON task(track, status);
-
-CREATE TABLE IF NOT EXISTS kpi_snapshot (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  code TEXT NOT NULL,
-  label TEXT NOT NULL,
-  value INTEGER NOT NULL DEFAULT 0,
-  unit TEXT,
-  note TEXT,
-  captured_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-);
-CREATE INDEX IF NOT EXISTS idx_kpi_code_time ON kpi_snapshot(code, captured_at);
-
 CREATE TABLE IF NOT EXISTS survey_submission (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   dept TEXT, name TEXT, phone TEXT,

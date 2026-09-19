@@ -105,67 +105,6 @@
     });
   }
 
-  // -------- 3. 接管 KPI 数字动画 --------
-  function takeoverKpis(kpis) {
-    if (!kpis || !kpis.length) return;
-    const map = {};
-    kpis.forEach(k => map[k.code] = k);
-    const targets = [
-      { sel: '#kpi-compute, [data-kpi="compute"]', code: 'compute' },
-      { sel: '#kpi-model,   [data-kpi="model"]',   code: 'model' },
-      { sel: '#kpi-app,     [data-kpi="app"]',     code: 'app' },
-      { sel: '#kpi-revenue, [data-kpi="revenue"]', code: 'revenue' },
-    ];
-    targets.forEach(t => {
-      const el = document.querySelector(t.sel);
-      const v = map[t.code] && map[t.code].value;
-      if (el && typeof v === 'number') animateKPI(el, 0, v, 2000);
-    });
-  }
-
-  function animateKPI(el, start, end, duration) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { el.textContent = end.toLocaleString(); return; }
-    const t0 = performance.now();
-    function step(now) {
-      const p = Math.min(1, (now - t0) / duration);
-      const v = Math.floor(start + (end - start) * (1 - Math.pow(1 - p, 3)));
-      el.textContent = v.toLocaleString();
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  // -------- 4. 接管任务看板（点击切状态 → 调后端）--------
-  function takeoverKanban(tasks) {
-    // 把后端 tasks 注入全局（兼容原 JS 里的 tasks 数组）
-    window.tasks = tasks;
-    // 给所有 .task 卡片加 data-id（若原 HTML 没有）
-    const cards = document.querySelectorAll('.task-card, [data-task]');
-    cards.forEach((card, i) => {
-      if (!card.dataset.id && tasks[i]) card.dataset.id = tasks[i].id;
-    });
-    // 拦截 confirmStatus（原 JS 的状态切换函数）
-    const orig = window.confirmStatus;
-    window.confirmStatus = async function (id) {
-      try {
-        const t = (window.tasks || []).find(x => x.id === id);
-        if (!t) return;
-        const next = prompt('切换到 (pending/progress/done/risk)：', t.status);
-        if (!next) return;
-        await jpatch('/admin/tasks/' + id, { status: next, version: t.version });
-        // 更新本地
-        t.status = next;
-        t.version += 1;
-        if (typeof orig === 'function') orig(id);
-        else if (typeof window.saveTasks === 'function') window.saveTasks();
-        if (typeof window.renderKanban === 'function') window.renderKanban();
-      } catch (e) {
-        alert('更新失败：' + e.message);
-      }
-    };
-  }
-
   // -------- 5. 接管问卷提交（localStorage → 后端）--------
   function takeoverSurvey() {
     // 页面内有两套问卷（桌面版/手机版），字段 id 相同：
@@ -222,13 +161,10 @@
       const bundle = await jget('/dashboard/bundle');
       takeoverHero(bundle.stats);
       takeoverSystems(bundle.systems.groups);
-      takeoverKpis(bundle.kpis.current);
-      takeoverKanban(bundle.tasks);
       takeoverSurvey();
-      console.log('[kege-portal] 数据已接管：',
+      console.log('[kege-portal] 系统数据已加载：',
         bundle.stats.systems_total, '系统 /',
-        bundle.tasks.length, '任务 /',
-        bundle.kpis.current.length, 'KPI');
+        bundle.systems.groups.length, '分组');
     } catch (e) {
       console.warn('[kege-portal] 接管失败（保持原 HTML 静态显示）：', e.message);
       // 修复(2026-09)：后端不可用时给出可见横幅，

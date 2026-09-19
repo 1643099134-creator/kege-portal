@@ -159,24 +159,6 @@ function itemOut(it) {
     description: it.description ?? null, is_active: !!it.is_active, sort_order: it.sort_order,
   };
 }
-async function latestKpis(c) {
-  return d1all(
-    c,
-    `SELECT k.code, k.label, k.value, k.unit, k.captured_at FROM kpi_snapshot k
-     JOIN (SELECT code, MAX(captured_at) mx FROM kpi_snapshot GROUP BY code) t
-       ON k.code = t.code AND k.captured_at = t.mx
-     ORDER BY k.code`
-  );
-}
-function kpiOut(k) {
-  return { code: k.code, label: k.label, value: k.value, unit: k.unit ?? null, captured_at: k.captured_at };
-}
-function taskOut(t) {
-  return {
-    id: t.id, title: t.title, owner: t.owner ?? null, track: t.track, status: t.status,
-    deadline: t.deadline ?? null, sort_order: t.sort_order, version: t.version,
-  };
-}
 
 app.get(`${API}/dashboard/bundle`, async (c) => {
   const groups = await loadGroups(c);
@@ -186,149 +168,15 @@ app.get(`${API}/dashboard/bundle`, async (c) => {
   const row = await d1first(
     c, 'SELECT COUNT(*) AS n FROM sys_item WHERE is_active=1 AND created_at >= ?', threshold
   );
-  const kpis = await latestKpis(c);
-  const tasks = await d1all(c, 'SELECT * FROM task ORDER BY track, sort_order');
   return c.json(ok({
     stats: { systems_total: total, industries_total: groups.length, new_this_month: row?.n || 0 },
     systems: { groups, total, active },
-    kpis: { current: kpis.map(kpiOut) },
-    tasks: tasks.map(taskOut),
   }));
-});
-
-// 2026-09d 精简：删除零引用路由 GET /dashboard/systems、GET /dashboard/tasks
-// （前端/管理台只消费 /dashboard/bundle；单独查询接口无任何调用方）
-
-app.get(`${API}/dashboard/kpis`, async (c) => {
-  const kpis = await latestKpis(c);
-  return c.json(ok({ current: kpis.map(kpiOut) }));
 });
 
 // ============================================================
 // 管理后台 admin
 // ============================================================
-app.get(`${API}/admin/tasks`, async (c) => {
-  await requireAdmin(c);
-  const rows = await d1all(c, 'SELECT * FROM task ORDER BY track, sort_order');
-  return c.json(ok(rows.map(taskOut)));
-});
-
-app.patch(`${API}/admin/tasks/:id`, async (c) => {
-  await requireAdmin(c);
-  const id = Number(c.req.param('id'));
-  const body = await c.req.json();
-  // 修复(2026-09e 审计#8)：status/track 白名单校验（与 POST 一致），
-  // 防止非法值穿透到 D1 CHECK 约束抛未处理异常变 500
-  if (body.status !== undefined && body.status !== null
-    && !['pending', 'progress', 'done', 'risk'].includes(body.status)) {
-    throw new Biz(BizCode.PARAM_ERROR, 'status 取值非法');
-  }
-  if (body.track !== undefined && body.track !== null
-    && !['domestic', 'overseas'].includes(body.track)) {
-    throw new Biz(BizCode.PARAM_ERROR, 'track 取值非法');
-  }
-  const t = await d1first(c, 'SELECT * FROM task WHERE id=?', id);
-  if (!t) throw new Biz(BizCode.NOT_FOUND, '任务不存在', 404);
-  if (t.version !== body.version) {
-    throw new Biz(BizCode.CONFLICT, `版本冲突，当前版本 ${t.version}`, 409);
-  }
-  const before = {
-    title: t.title, owner: t.owner, track: t.track,
-    status: t.status, deadline: t.deadline, sort_order: t.sort_order,
-  };
-  const sets = [], args = [];
-  for (const f of ['title', 'owner', 'track', 'status', 'deadline', 'sort_order']) {
-    if (body[f] !== undefined && body[f] !== null) { sets.push(`${f}=?`); args.push(body[f]); }
-  }
-  const after = { ...before };
-  for (const f of ['title', 'owner', 'track', 'status', 'deadline', 'sort_order']) {
-    if (body[f] !== undefined && body[f] !== null) after[f] = body[f];
-  }
-  sets.push('version=?', 'updated_at=?');
-  args.push(t.version + 1, nowIso());
-  await d1run(c, `UPDATE task SET ${sets.join(',')} WHERE id=?`, ...args, id);
-  await writeAudit(c, { action: 'UPDATE', resource: 'task', resourceId: String(id), before, after });
-  return c.json(ok({ id, version: t.version + 1, ...after }));
-});
-
-// 新增任务（管理台「新增任务」入口；2026-09d 补齐此前缺失的增/删接口）
-app.post(`${API}/admin/tasks`, async (c) => {
-  await requireAdmin(c);
-  const body = await c.req.json().catch(() => ({}));
-  const title = String(body.title || '').trim();
-  if (!title) throw new Biz(BizCode.PARAM_ERROR, '任务标题必填');
-  const track = ['domestic', 'overseas'].includes(body.track) ? body.track : 'domestic';
-  const status = ['pending', 'progress', 'done', 'risk'].includes(body.status) ? body.status : 'pending';
-  const r = await d1run(
-    c,
-    `INSERT INTO task (title,owner,track,status,deadline,sort_order,version,created_at,updated_at)
-     VALUES (?,?,?,?,?,?,1,?,?)`,
-    title.slice(0, 200),
-    body.owner ? String(body.owner).trim().slice(0, 64) : null,
-    track,
-    status,
-    body.deadline ? String(body.deadline).slice(0, 32) : null,
-    Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 0,
-    nowIso(),
-    nowIso()
-  );
-  const t = await d1first(c, 'SELECT * FROM task WHERE id=?', r.meta.last_row_id);
-  await writeAudit(c, { action: 'CREATE', resource: 'task', resourceId: String(t.id), before: null, after: taskOut(t) });
-  return c.json(ok(taskOut(t)));
-});
-
-app.delete(`${API}/admin/tasks/:id`, async (c) => {
-  await requireAdmin(c);
-  const id = Number(c.req.param('id'));
-  const t = await d1first(c, 'SELECT * FROM task WHERE id=?', id);
-  if (!t) throw new Biz(BizCode.NOT_FOUND, '任务不存在', 404);
-  await d1run(c, 'DELETE FROM task WHERE id=?', id);
-  await writeAudit(c, { action: 'DELETE', resource: 'task', resourceId: String(id), before: taskOut(t), after: null });
-  return c.json(ok({ id }));
-});
-
-app.put(`${API}/admin/kpis`, async (c) => {
-  await requireAdmin(c);
-  const items = await c.req.json();
-  const created = [];
-  for (const it of items) {
-    const r = await d1run(
-      c,
-      'INSERT INTO kpi_snapshot (code,label,value,unit,note,captured_at) VALUES (?,?,?,?,?,?)',
-      it.code, it.label, it.value, it.unit ?? null, it.note ?? null, nowIso()
-    );
-    created.push(r.meta.last_row_id);
-    await writeAudit(c, {
-      action: 'UPDATE', resource: 'kpi', resourceId: it.code,
-      before: null, after: { value: it.value, label: it.label, unit: it.unit },
-    });
-  }
-  return c.json(ok({ created, count: created.length }));
-});
-
-app.get(`${API}/admin/kpis/history`, async (c) => {
-  await requireAdmin(c);
-  const limit = Number(c.req.query('limit_per_code') || 50);
-  if (limit < 1 || limit > 500) throw new Biz(BizCode.PARAM_ERROR, 'limit_per_code 参数错误');
-  // 修复(2026-09)：改用窗口函数在库内截取每 code 最近 N 条，替代全表加载后内存裁剪
-  const rows = await d1all(
-    c,
-    `SELECT code, label, unit, value, captured_at, note FROM (
-       SELECT *, ROW_NUMBER() OVER (PARTITION BY code ORDER BY captured_at DESC) AS rn
-       FROM kpi_snapshot
-     ) WHERE rn <= ? ORDER BY code, captured_at`,
-    limit
-  );
-  const grouped = {};
-  for (const r of rows) {
-    const g = (grouped[r.code] ||= { code: r.code, label: r.label, unit: r.unit, points: [] });
-    g.points.push({ value: r.value, captured_at: r.captured_at, note: r.note });
-  }
-  const out = Object.values(grouped);
-  out.sort((a, b) => a.code.localeCompare(b.code));
-  return c.json(ok(out));
-});
-
 app.patch(`${API}/admin/systems/:id`, async (c) => {
   await requireAdmin(c);
   const id = Number(c.req.param('id'));
